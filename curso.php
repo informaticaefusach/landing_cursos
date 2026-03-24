@@ -76,6 +76,27 @@ $courseData = [
 ];
 
 $year = date('Y');
+
+// =============================
+// FILTRAR UNIDADES VÁLIDAS
+// =============================
+$unidades_validas = array_values(array_filter($courseData['unidades'], function ($u) {
+    return trim($u['titulo_unidad'] ?? '') !== '' 
+        || trim($u['objetivo_unidad'] ?? '') !== ''
+        || !empty($u['contenidos']);
+}));
+
+// =============================
+// VER SI EXISTEN OBJETIVOS
+// =============================
+$mostrar_objetivo = false;
+
+foreach ($unidades_validas as $u) {
+    if (!empty(trim($u['objetivo_unidad'] ?? ''))) {
+        $mostrar_objetivo = true;
+        break;
+    }
+}
 ?>
 
 <!doctype html>
@@ -154,7 +175,7 @@ $year = date('Y');
 <?php endif; ?>
 
 <!-- TEMARIO -->
-<?php if (!empty($courseData['unidades'])): ?>
+<?php if (!empty($unidades_validas)): ?>
 <section class="section">
 <div class="container">
 <h2>Temario</h2>
@@ -164,26 +185,43 @@ $year = date('Y');
 <tr>
 <th>N°</th>
 <th>Unidad</th>
+
+<?php if ($mostrar_objetivo): ?>
 <th>Objetivo</th>
+<?php endif; ?>
+
 <th>Contenidos</th>
 </tr>
 </thead>
 
 <tbody>
-<?php foreach ($courseData['unidades'] as $u): ?>
+<?php foreach ($unidades_validas as $u): ?>
 <tr>
+
 <td><?= $u['numero_unidad'] ?></td>
+
 <td><?= htmlspecialchars($u['titulo_unidad']) ?></td>
-<td><?= htmlspecialchars($u['objetivo_unidad']) ?></td>
+
+<?php if ($mostrar_objetivo): ?>
+<td>
+    <?= !empty($u['objetivo_unidad']) 
+        ? htmlspecialchars($u['objetivo_unidad']) 
+        : '-' ?>
+</td>
+<?php endif; ?>
+
 <td>
 <?php if (!empty($u['contenidos'])): ?>
-<ul>
-<?php foreach ($u['contenidos'] as $c): ?>
-<li><?= htmlspecialchars($c) ?></li>
-<?php endforeach; ?>
-</ul>
+    <ul>
+        <?php foreach ($u['contenidos'] as $c): ?>
+            <li><?= htmlspecialchars($c) ?></li>
+        <?php endforeach; ?>
+    </ul>
+<?php else: ?>
+    -
 <?php endif; ?>
 </td>
+
 </tr>
 <?php endforeach; ?>
 </tbody>
